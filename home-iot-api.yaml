@@ -1,0 +1,282 @@
+openapi: 3.0.3
+info:
+  title: Home IoT API
+  description: API for managing home IoT devices
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@home-iot.example.com
+
+servers:
+  - url: https://api.home-iot.example.com/v1
+    description: Production server
+
+paths:
+  /devices:
+    get:
+      summary: List all IoT devices
+      description: Returns a list of all registered IoT devices in the home
+      operationId: listDevices
+      tags:
+        - Devices
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Device'
+        '500':
+          description: Internal server error
+    
+    post:
+      summary: Register a new IoT device
+      description: Add a new IoT device to the home network
+      operationId: createDevice
+      tags:
+        - Devices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceInput'
+      responses:
+        '201':
+          description: Device created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          description: Invalid input
+        '500':
+          description: Internal server error
+
+  /devices/{deviceId}:
+    get:
+      summary: Get device details
+      description: Returns details of a specific IoT device
+      operationId: getDevice
+      tags:
+        - Devices
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: Unique identifier of the device
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          description: Device not found
+        '500':
+          description: Internal server error
+    
+    put:
+      summary: Update device
+      description: Update the configuration or state of an IoT device
+      operationId: updateDevice
+      tags:
+        - Devices
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: Unique identifier of the device
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceUpdate'
+      responses:
+        '200':
+          description: Device updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          description: Device not found
+        '400':
+          description: Invalid input
+        '500':
+          description: Internal server error
+    
+    delete:
+      summary: Delete device
+      description: Remove an IoT device from the home network
+      operationId: deleteDevice
+      tags:
+        - Devices
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: Unique identifier of the device
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Device deleted successfully
+        '404':
+          description: Device not found
+        '500':
+          description: Internal server error
+
+  /devices/{deviceId}/status:
+    get:
+      summary: Get device status
+      description: Returns the current status of an IoT device
+      operationId: getDeviceStatus
+      tags:
+        - Devices
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: Unique identifier of the device
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceStatus'
+        '404':
+          description: Device not found
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    Device:
+      type: object
+      required:
+        - id
+        - name
+        - type
+        - status
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the device
+          example: "device-123"
+        name:
+          type: string
+          description: Human-readable name of the device
+          example: "Living Room Light"
+        type:
+          type: string
+          description: Type of IoT device
+          enum:
+            - light
+            - thermostat
+            - camera
+            - lock
+            - sensor
+          example: "light"
+        location:
+          type: string
+          description: Location of the device in the home
+          example: "Living Room"
+        status:
+          type: string
+          description: Current status of the device
+          enum:
+            - online
+            - offline
+            - error
+          example: "online"
+        lastUpdated:
+          type: string
+          format: date-time
+          description: Timestamp of last status update
+          example: "2024-01-15T10:30:00Z"
+    
+    DeviceInput:
+      type: object
+      required:
+        - name
+        - type
+      properties:
+        name:
+          type: string
+          description: Human-readable name of the device
+          example: "Living Room Light"
+        type:
+          type: string
+          description: Type of IoT device
+          enum:
+            - light
+            - thermostat
+            - camera
+            - lock
+            - sensor
+          example: "light"
+        location:
+          type: string
+          description: Location of the device in the home
+          example: "Living Room"
+    
+    DeviceUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Human-readable name of the device
+          example: "Living Room Light"
+        location:
+          type: string
+          description: Location of the device in the home
+          example: "Living Room"
+        status:
+          type: string
+          description: Current status of the device
+          enum:
+            - online
+            - offline
+            - error
+          example: "online"
+    
+    DeviceStatus:
+      type: object
+      required:
+        - deviceId
+        - status
+        - timestamp
+      properties:
+        deviceId:
+          type: string
+          description: Unique identifier for the device
+          example: "device-123"
+        status:
+          type: string
+          description: Current status of the device
+          enum:
+            - online
+            - offline
+            - error
+          example: "online"
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp of the status check
+          example: "2024-01-15T10:30:00Z"
+        details:
+          type: object
+          description: Additional status details specific to device type
+          additionalProperties: true
